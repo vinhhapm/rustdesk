@@ -13,6 +13,7 @@ import '../../common.dart';
 import '../../common/widgets/about.dart';
 import '../../common/widgets/dialog.dart';
 import '../../common/widgets/login.dart';
+import '../../common/widgets/tailscale.dart';
 import '../../consts.dart';
 import '../../models/model.dart';
 import '../../models/platform_model.dart';
@@ -772,6 +773,19 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
                     _isUsingPublicServer = await bind.mainIsUsingPublicServer();
                     setState(callback);
                   });
+                }),
+          if (!isWeb && !_hideNetwork)
+            SettingsTile(
+                title: const Text('Tailscale'),
+                leading: const Icon(Icons.vpn_lock),
+                onPressed: (context) {
+                  gFFI.dialogManager.show((setState, close, context) =>
+                      CustomAlertDialog(
+                        title: const Text('Tailscale'),
+                        content: const TailscalePanel(),
+                        actions: [dialogButton('Close', onPressed: close)],
+                        onCancel: close,
+                      ));
                 }),
           if (!_hideNetwork && !_hideProxy)
             SettingsTile(

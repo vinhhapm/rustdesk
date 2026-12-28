@@ -64,7 +64,7 @@ If macOS asks whether to accept incoming connections, choose **Allow**.
 ### 2. Get the Mac's address
 
 - **Same Wi-Fi:** run `ipconfig getifaddr en0`. Reserve that address in your router so it doesn't change.
-- **Anywhere:** install [Tailscale](https://tailscale.com/download) on the Mac and the phone, sign in to the same account on both, and run `tailscale ip -4` on the Mac. The address starts with `100.` and stays the same.
+- **Anywhere:** use Tailscale. In Vinh Desk, open **Settings > Network > Tailscale** on the Mac, or **Settings > Tailscale** on the phone. It installs, opens or turns on Tailscale, and shows this device's address. Sign in to the same account on both. The address starts with `100.` and stays the same.
 
 Tailscale uses its own coordination service. To avoid that as well, run WireGuard on your router, or host [Headscale](https://github.com/juanfont/headscale).
 
@@ -474,6 +474,8 @@ Still missing from the example: keyboard, scroll and drag, multiple displays, cl
 - It can be installed next to the official RustDesk, but only one of them can use port 21118.
 - Update checks are off, so an official RustDesk release can't replace it. To update, merge from upstream and rebuild.
 - Account login is off, along with the address book, device groups and session notes that depend on it. Recent, favourite and discovered devices still work. To bring it back, remove `disable-account` from `apply_brand`.
+- Links to rustdesk.com are gone from the app. The app still uses RustDesk's public server for IDs unless you set your own.
+- The Tailscale page is in `flutter/lib/common/widgets/tailscale.dart`. On iPhone it can only open Tailscale, because iOS doesn't let one app turn on another's VPN.
 - The name is set in `apply_brand` in `src/common.rs`. The About content is in `flutter/lib/common/widgets/about.dart`.
 - To change the logo, edit `res/gen_brand.py` and run `python3 res/gen_brand.py`. It needs Pillow.
 - Linux packaging still uses `rustdesk` file names. On Linux, the app looks for a `vinhdesk` service that the packages don't install, so finish that rename before shipping a Linux build.

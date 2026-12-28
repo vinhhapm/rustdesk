@@ -848,5 +848,15 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Take over", ""),
         ("mcp-server-tip", ""),
         ("An MCP client wants to connect to {} and take initial control. Your input is blocked until you take over. Allow?", ""),
+        ("tailscale-about-tip", ""),
+        ("tailscale-install-tip", ""),
+        ("tailscale-steps-tip", ""),
+        ("tailscale-failed-tip", ""),
+        ("Install Tailscale", ""),
+        ("Open Tailscale", ""),
+        ("Turn on Tailscale", ""),
+        ("Tailscale is on", ""),
+        ("Tailscale is off", ""),
+        ("Tailscale is not installed", ""),
    ].iter().cloned().collect();
 }

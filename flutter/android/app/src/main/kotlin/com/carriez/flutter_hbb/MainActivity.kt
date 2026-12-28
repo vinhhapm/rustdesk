@@ -400,6 +400,18 @@ class MainActivity : FlutterActivity() {
                         }
                     )
                 }
+                "is_tailscale_installed" -> {
+                    result.success(packageManager.getLaunchIntentForPackage(TAILSCALE_PACKAGE) != null)
+                }
+                "open_tailscale" -> {
+                    val intent = packageManager.getLaunchIntentForPackage(TAILSCALE_PACKAGE)
+                    intent?.let { startActivity(it) }
+                    result.success(intent != null)
+                }
+                "connect_tailscale" -> {
+                    sendBroadcast(Intent("$TAILSCALE_PACKAGE.CONNECT_VPN").setPackage(TAILSCALE_PACKAGE))
+                    result.success(true)
+                }
                 "try_sync_clipboard" -> {
                     rdClipboardManager?.syncClipboard(true)
                     result.success(true)

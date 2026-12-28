@@ -848,5 +848,15 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Take over", ""),
         ("mcp-server-tip", ""),
         ("An MCP client wants to connect to {} and take initial control. Your input is blocked until you take over. Allow?", ""),
+        ("tailscale-about-tip", "Tailscale kết nối các thiết bị của bạn qua một mạng riêng được mã hóa. Bạn có thể truy cập thiết bị này từ bất kỳ đâu mà không cần chạy máy chủ."),
+        ("tailscale-install-tip", "Không tìm thấy Tailscale trên thiết bị này. Hãy cài đặt trên cả thiết bị này và thiết bị kia, rồi đăng nhập cùng một tài khoản."),
+        ("tailscale-steps-tip", "1. Bật Tailscale trên cả hai thiết bị, đăng nhập cùng một tài khoản.\n2. Trên thiết bị cần điều khiển, bật truy cập trực tiếp qua IP và đặt mật khẩu cố định.\n3. Trên thiết bị kia, nhập địa chỉ Tailscale (100.x.x.x) của thiết bị đó thay cho ID."),
+        ("tailscale-failed-tip", "Không thể bật Tailscale. Hãy mở Tailscale và bật tại đó."),
+        ("Install Tailscale", "Cài đặt Tailscale"),
+        ("Open Tailscale", "Mở Tailscale"),
+        ("Turn on Tailscale", "Bật Tailscale"),
+        ("Tailscale is on", "Tailscale đang bật"),
+        ("Tailscale is off", "Tailscale đang tắt"),
+        ("Tailscale is not installed", "Chưa cài đặt Tailscale"),
     ].iter().cloned().collect();
 }

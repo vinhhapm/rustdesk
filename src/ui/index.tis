@@ -85,16 +85,11 @@ class ConnectStatus: Reactor.Component {
         } else if (connect_status == 0) {
             return translate('connecting_status');
         }
-        if (!handler.using_public_server()) return translate('Ready');
-        return <span>{translate("Ready")}, <span .link #setup-server>{translate("setup_server_tip")}</span></span>;
+        return translate('Ready');
     }
 
     event click $(#start-service) () {
         handler.set_option("stop-service", "");
-    }
-
-    event click $(#setup-server) () {
-        handler.open_url("https://rustdesk.com/blog/id-relay-set/");
     }
 }
 
@@ -836,10 +831,10 @@ class UpdateMe: Reactor.Component {
     }
 
     event click $(#install-me) {
-        handler.open_url("https://rustdesk.com/download");
+        handler.open_url("https://github.com/vinhhapm/rustdesk/releases");
         return;
         if (!is_win) {
-            handler.open_url("https://rustdesk.com");
+            handler.open_url("https://github.com/vinhhapm/rustdesk");
             return;
         }
         var url = software_update_url + '.' + handler.get_software_ext();
@@ -879,17 +874,12 @@ class TrustMe: Reactor.Component {
             <div>{translate('Permissions')}</div>
             <div>{translate('config_acc')}</div>
             <div #trust-me .link>{translate('Configure')}</div>
-            <div #help-me .link>{translate('Help')}</div>
         </div>;
     }
 
     event click $(#trust-me) {
         handler.is_process_trusted(true);
         watch_trust();
-    }
-    
-    event click $(#help-me) {
-        handler.open_url(translate("doc_mac_permission"));
     }
 }
 
@@ -899,17 +889,12 @@ class CanScreenRecording: Reactor.Component {
             <div>{translate('Permissions')}</div>
             <div>{translate('config_screen')}</div>
             <div #screen-recording .link>{translate('Configure')}</div>
-            <div #help-me .link>{translate('Help')}</div>
         </div>;
     }
 
     event click $(#screen-recording) {
         handler.is_can_screen_recording(true);
         watch_screen_recording();
-    }
-    
-    event click $(#help-me) {
-        handler.open_url(translate("doc_mac_permission"));
     }
 }
 
@@ -936,12 +921,7 @@ class FixWayland: Reactor.Component {
         return <div .trust-me>
             <div>{translate('Warning')}</div>
             <div>{translate('Login screen using Wayland is not supported')}</div>
-            <div #help-me .link>{translate('Help')}</div>
         </div>;
-    }
-
-    event click $(#help-me) {
-        handler.open_url(translate("doc_fix_wayland"));
     }
 }
 
@@ -950,12 +930,7 @@ class ModifyDefaultLogin: Reactor.Component {
         return <div .trust-me>
             <div>{translate('Warning')}</div>
             <div>{translate('wayland_experiment_tip')}</div>
-            <div #help-me .link>{translate('Help')}</div>
         </div>;
-    }
-
-    event click $(#help-me) {
-        handler.open_url(translate("doc_fix_wayland"));
     }
 }
 
@@ -1349,7 +1324,7 @@ event change $(#msgbox input[name='confirmation']) {
 $(body).content(<div style="size:*"><App /><div #msgbox /></div>);
 
 event click $(#powered-by) {
-    handler.open_url("https://rustdesk.com");
+    handler.open_url("https://github.com/vinhhapm/rustdesk");
 }
 
 event click $(#open-settings) (_, me) {

@@ -1,5 +1,7 @@
 <p align="center">
-  <img src="res/logo-header.svg" alt="RustDesk - Your remote desktop"><br>
+  <img src="res/logo.svg" alt="Vinh Desk" width="96"><br>
+  <b>Vinh Desk</b>, a personal fork of RustDesk. Setup, direct connections and embedding: <a href="DeepReadme.md">DeepReadme.md</a>.<br>
+  The rest of this page is the upstream RustDesk README.<br>
   <a href="#raw-steps-to-build">Build</a> •
   <a href="#how-to-build-with-docker">Docker</a> •
   <a href="#file-structure">Structure</a> •

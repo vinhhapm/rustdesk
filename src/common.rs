@@ -1237,6 +1237,17 @@ pub fn get_app_name() -> String {
     hbb_common::config::APP_NAME.read().unwrap().clone()
 }
 
+/// `get_app_name()` ends up in paths, service labels and the URI scheme, so it has no space.
+/// Text shown to people uses this instead.
+pub fn get_app_display_name() -> String {
+    let name = get_app_name();
+    if name == BRAND_APP_NAME {
+        BRAND_DISPLAY_NAME.to_owned()
+    } else {
+        name
+    }
+}
+
 #[inline]
 pub fn is_rustdesk() -> bool {
     hbb_common::config::APP_NAME.read().unwrap().eq("RustDesk")
@@ -2534,7 +2545,21 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+const BRAND_APP_NAME: &str = "VinhDesk";
+const BRAND_DISPLAY_NAME: &str = "Vinh Desk";
+
+/// Must run before anything reads `Config`, whose file paths contain the app name.
+pub fn apply_brand() {
+    *config::APP_NAME.write().unwrap() = BRAND_APP_NAME.to_owned();
+    // The credit is on the About page instead.
+    config::BUILTIN_SETTINGS
+        .write()
+        .unwrap()
+        .insert("hide-powered-by-me".to_owned(), "Y".to_owned());
+}
+
 pub fn load_custom_client() {
+    apply_brand();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
@@ -2633,6 +2658,7 @@ pub fn get_dst_align_rgba() -> usize {
 }
 
 pub fn read_custom_client(config: &str) {
+    apply_brand();
     let Ok(data) = decode64(config) else {
         log::error!("Failed to decode custom client config");
         return;

@@ -3094,8 +3094,14 @@ int versionCmp(String v1, String v2) {
   return bind.versionToNumber(v: v1) - bind.versionToNumber(v: v2);
 }
 
-String getWindowName({WindowType? overrideType}) {
+/// `mainGetAppNameSync` is used in paths and has no space; show this instead.
+String get appDisplayName {
   final name = bind.mainGetAppNameSync();
+  return name == 'VinhDesk' ? 'Vinh Desk' : name;
+}
+
+String getWindowName({WindowType? overrideType}) {
+  final name = appDisplayName;
   switch (overrideType ?? kWindowType) {
     case WindowType.Main:
       return name;

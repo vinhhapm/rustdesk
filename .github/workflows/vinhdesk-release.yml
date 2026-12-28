@@ -1,0 +1,19 @@
+name: Vinh Desk Release
+
+# git tag vinhdesk-1.5.5 && git push origin vinhdesk-1.5.5
+on:
+  push:
+    tags:
+      - "vinhdesk-*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: ${{ github.ref_name }}
+      main-platforms-only: true

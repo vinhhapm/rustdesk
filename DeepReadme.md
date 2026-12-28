@@ -23,6 +23,8 @@ You don't need a server to control your own Mac. The Mac can listen on TCP port 
 | Phone on mobile data or another network | Direct, over a VPN such as Tailscale | None of yours |
 | You want 9-digit IDs, or can't install a VPN | Your own `hbbs` and `hbbr` | One small VPS or home server |
 
+**IDs on the public server need an account, and Vinh Desk has no login.** RustDesk's public server [requires the connecting device to log in](https://github.com/rustdesk/rustdesk/wiki/Login-required-for-public-server), and the server enforces it, so the app can't skip it. Connecting to an IP address never contacts that server. Your own server doesn't have this rule either.
+
 **Direct connections are not encrypted by the app.** The app shows "Direct and unencrypted connection". The password itself is not sent in plain text, but the screen and your keystrokes are. On a VPN, the VPN encrypts them. **Never forward port 21118 from your router to the internet.**
 
 ## Prepare the Mac
@@ -77,7 +79,7 @@ Tailscale uses its own coordination service. To avoid that as well, run WireGuar
 
 ### 4. Optional: stop contacting the public server
 
-Direct access works on its own, but by default the app also registers with RustDesk's public server so that ID connections work. To stop that, set **Settings > Network > ID/Relay server > ID server** to `127.0.0.1`. The app then shows that it isn't ready or connected. That status is about ID connections only.
+Direct access works on its own, but by default the app also registers with RustDesk's public server, which is only useful for ID connections. To stop that, set **Settings > Network > ID/Relay server > ID server** to `127.0.0.1`. The app then shows that it isn't ready or connected. That status is about ID connections only.
 
 Don't use **Stop service** for this. It turns off direct access too.
 
@@ -471,9 +473,10 @@ Still missing from the example: keyboard, scroll and drag, multiple displays, cl
 
 - It can be installed next to the official RustDesk, but only one of them can use port 21118.
 - Update checks are off, so an official RustDesk release can't replace it. To update, merge from upstream and rebuild.
+- Account login is off, along with the address book, device groups and session notes that depend on it. Recent, favourite and discovered devices still work. To bring it back, remove `disable-account` from `apply_brand`.
 - The name is set in `apply_brand` in `src/common.rs`. The About content is in `flutter/lib/common/widgets/about.dart`.
 - To change the logo, edit `res/gen_brand.py` and run `python3 res/gen_brand.py`. It needs Pillow.
-- Linux and Windows packaging still uses `rustdesk` file names. On Linux, the app looks for a `vinhdesk` service that the packages don't install, so finish that rename before shipping a Linux build.
+- Linux packaging still uses `rustdesk` file names. On Linux, the app looks for a `vinhdesk` service that the packages don't install, so finish that rename before shipping a Linux build.
 
 RustDesk is licensed under AGPL-3.0. If you give someone a build, you must also offer them its source code and keep the copyright notices, so the About page has a line for both.
 
@@ -485,5 +488,6 @@ RustDesk is licensed under AGPL-3.0. If you give someone a build, you must also 
 | Nothing listens on 21118 | Direct access is off, the service is stopped, or another program such as RustDesk or `hbbs` has the port. |
 | Black screen, or only the wallpaper | Allow Screen Recording, then quit and reopen the app. |
 | You can see but not click | Allow Accessibility. If it is already on, remove the entry and add it again; this happens after rebuilding with a different signature. |
+| Connecting by ID says you must log in | That is RustDesk's public server. Enter the Mac's IP address instead, or use your own server. |
 | Key mismatch | The key on the device doesn't match `id_ed25519.pub` on the server. |
 | ID works at home but not outside | Port 21116/UDP or 21117/TCP is closed on the server's firewall. |

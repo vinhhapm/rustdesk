@@ -2556,6 +2556,11 @@ pub fn apply_brand() {
         .write()
         .unwrap()
         .insert("hide-powered-by-me".to_owned(), "Y".to_owned());
+    // Accounts live on RustDesk's server; without one of our own there is nothing to log in to.
+    config::HARD_SETTINGS
+        .write()
+        .unwrap()
+        .insert("disable-account".to_owned(), "Y".to_owned());
 }
 
 pub fn load_custom_client() {

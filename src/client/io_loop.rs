@@ -45,7 +45,7 @@ use crossbeam_queue::ArrayQueue;
 use hbb_common::tokio::sync::mpsc::error::TryRecvError;
 use hbb_common::{
     allow_err,
-    config::{self, LocalConfig, PeerConfig, TransferSerde},
+    config::{LocalConfig, PeerConfig, TransferSerde},
     get_time, log,
     protobuf::Message as _,
     rendezvous_proto::ConnType,
@@ -2614,15 +2614,9 @@ impl<T: InvokeUiSession> Remote<T> {
                     _ => {}
                 },
                 Some(message::Union::MessageBox(msgbox)) => {
-                    let mut link = msgbox.link;
-                    if let Some(v) = config::HELPER_URL.get(&link as &str) {
-                        link = v.to_string();
-                    } else {
-                        log::warn!("Message box ignore link {} for security", &link);
-                        link = "".to_string();
-                    }
+                    // The only links a peer may send are to rustdesk.com, so none are shown.
                     self.handler
-                        .msgbox(&msgbox.msgtype, &msgbox.title, &msgbox.text, &link);
+                        .msgbox(&msgbox.msgtype, &msgbox.title, &msgbox.text, "");
                 }
                 Some(message::Union::VoiceCallRequest(request)) => {
                     if request.is_connect {

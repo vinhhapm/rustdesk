@@ -858,5 +858,9 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Tailscale is on", ""),
         ("Tailscale is off", ""),
         ("Tailscale is not installed", ""),
+        ("IP address", ""),
+        ("Ready for direct connections", ""),
+        ("Direct IP access is off", ""),
+        ("No ID server is set. Enter the IP or Tailscale address of the other device instead.", ""),
     ].iter().cloned().collect();
 }

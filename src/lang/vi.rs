@@ -858,5 +858,9 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Tailscale is on", "Tailscale đang bật"),
         ("Tailscale is off", "Tailscale đang tắt"),
         ("Tailscale is not installed", "Chưa cài đặt Tailscale"),
+        ("IP address", "Địa chỉ IP"),
+        ("Ready for direct connections", "Sẵn sàng nhận kết nối trực tiếp"),
+        ("Direct IP access is off", "Truy cập trực tiếp qua IP đang tắt"),
+        ("No ID server is set. Enter the IP or Tailscale address of the other device instead.", "Chưa đặt máy chủ ID. Hãy nhập địa chỉ IP hoặc địa chỉ Tailscale của thiết bị kia."),
     ].iter().cloned().collect();
 }

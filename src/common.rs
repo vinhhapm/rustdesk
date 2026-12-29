@@ -748,6 +748,9 @@ async fn test_nat_type_() -> ResultType<bool> {
     log::info!("Testing nat ...");
     let start = std::time::Instant::now();
     let server1 = Config::get_rendezvous_server();
+    if is_public(&server1) {
+        return Ok(true);
+    }
     let server2 = crate::increase_port(&server1, -1);
     let mut msg_out = RendezvousMessage::new();
     let serial = Config::get_serial();
@@ -1068,13 +1071,96 @@ pub fn is_modifier(evt: &KeyEvent) -> bool {
 }
 
 pub fn check_software_update() {
-    if is_custom_client() {
-        return;
-    }
     let opt = LocalConfig::get_option(keys::OPTION_ENABLE_CHECK_UPDATE);
     if config::option2bool(keys::OPTION_ENABLE_CHECK_UPDATE, &opt) {
-        std::thread::spawn(move || allow_err!(do_check_software_update()));
+        std::thread::spawn(move || allow_err!(check_brand_update()));
     }
+}
+
+const RELEASES_API: &str = "https://api.github.com/repos/vinhhapm/rustdesk/releases?per_page=10";
+const RELEASE_PAGE: &str = "https://github.com/vinhhapm/rustdesk/releases/tag/";
+
+/// `vinhdesk-1.5.5-6` is build 6 of 1.5.5. The first build has no number.
+fn parse_brand_tag(tag: &str) -> Option<(i64, u32)> {
+    let version = tag.strip_prefix("vinhdesk-")?;
+    let (version, build) = version.split_once('-').unwrap_or((version, "1"));
+    if version.is_empty() || !version.chars().all(|c| c.is_ascii_digit() || c == '.') {
+        return None;
+    }
+    Some((get_version_number(version), build.parse().ok()?))
+}
+
+fn is_asset_for(name: &str, os: &str, arch: &str) -> bool {
+    let formats: &[&str] = match os {
+        "macos" => &[".dmg"],
+        "windows" => &[".exe", ".msi"],
+        "android" => &[".apk"],
+        _ => return false,
+    };
+    let arch = if arch == "arm" { "armv7" } else { arch };
+    formats.iter().any(|x| name.ends_with(x)) && (name.contains(arch) || name.contains("universal"))
+}
+
+/// The newest release above `current` that has a file for this device.
+fn newer_brand_release(
+    releases: &serde_json::Value,
+    current: (i64, u32),
+    os: &str,
+    arch: &str,
+) -> Option<String> {
+    releases
+        .as_array()?
+        .iter()
+        .filter(|release| {
+            release["assets"].as_array().map_or(false, |assets| {
+                assets
+                    .iter()
+                    .filter_map(|asset| asset["name"].as_str())
+                    .any(|name| is_asset_for(name, os, arch))
+            })
+        })
+        .filter_map(|release| release["tag_name"].as_str())
+        .filter_map(|tag| Some((parse_brand_tag(tag)?, tag)))
+        .filter(|(version, _)| *version > current)
+        .max()
+        .map(|(_, tag)| tag.to_owned())
+}
+
+/// Only tells the user about a new release. Nothing is downloaded or installed.
+#[tokio::main(flavor = "current_thread")]
+async fn check_brand_update() -> ResultType<()> {
+    // The release workflow builds from the tag.
+    let current = option_env!("GITHUB_REF_NAME")
+        .and_then(parse_brand_tag)
+        .unwrap_or((get_version_number(crate::VERSION), 0));
+    let releases = create_http_client_async(TlsType::Rustls, false)
+        .get(RELEASES_API)
+        .header("User-Agent", BRAND_APP_NAME)
+        .send()
+        .await?
+        .error_for_status()?
+        .json::<serde_json::Value>()
+        .await?;
+    let Some(tag) = newer_brand_release(
+        &releases,
+        current,
+        std::env::consts::OS,
+        std::env::consts::ARCH,
+    ) else {
+        clear_software_update_url();
+        return Ok(());
+    };
+    let url = format!("{RELEASE_PAGE}{tag}");
+    *SOFTWARE_UPDATE_URL.lock().unwrap() = url.clone();
+    #[cfg(feature = "flutter")]
+    {
+        let event = serde_json::json!({"name": "check_software_update_finish", "url": url});
+        let _ = crate::flutter::push_global_event(
+            crate::flutter::APP_TYPE_MAIN,
+            event.to_string(),
+        );
+    }
+    Ok(())
 }
 
 pub(crate) fn release_id_from_update_url(update_url: &str) -> ResultType<String> {
@@ -3334,6 +3420,37 @@ mod tests {
         assert!(!is_public("hello-rustdesk.com"));
         assert!(!is_public("api.rustdesk.com.evil.test"));
         assert!(!is_public("https://rustdesk.com@evil.test"));
+    }
+
+    #[test]
+    fn test_default_id_server_is_never_used() {
+        for host in config::RENDEZVOUS_SERVERS {
+            assert!(is_public(host));
+            assert!(is_public(&check_port(host, RENDEZVOUS_PORT)));
+        }
+    }
+
+    #[test]
+    fn test_newer_brand_release() {
+        let release = |tag: &str, file: &str| {
+            serde_json::json!({"tag_name": tag, "assets": [{"name": file}]})
+        };
+        let releases = serde_json::json!([
+            release("v9.9.9", "rustdesk-9.9.9-x86_64.exe"),
+            release("vinhdesk-1.5.5-9", "VinhDesk-1.5.5-x86_64.exe"),
+            release("vinhdesk-1.5.5-10", "VinhDesk-1.5.5-x86_64.exe"),
+            release("vinhdesk-1.5.5-11", "VinhDesk-1.5.5-aarch64.apk"),
+        ]);
+        let find = |tag: &str, os: &str, arch: &str| {
+            newer_brand_release(&releases, parse_brand_tag(tag).unwrap(), os, arch)
+        };
+        assert_eq!(
+            find("vinhdesk-1.5.5", "windows", "x86_64").as_deref(),
+            Some("vinhdesk-1.5.5-10")
+        );
+        assert_eq!(find("vinhdesk-1.5.5-10", "windows", "x86_64"), None);
+        assert_eq!(find("vinhdesk-1.5.6", "android", "aarch64"), None);
+        assert_eq!(find("vinhdesk-1.5.5", "macos", "aarch64"), None);
     }
 
     #[test]

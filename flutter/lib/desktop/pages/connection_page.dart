@@ -6,7 +6,9 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
+import 'package:flutter_hbb/common/widgets/tailscale.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:get/get.dart';
@@ -75,7 +77,11 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
               width: 8,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(4),
-                color: _svcStopped.value ||
+                color: !hasIdServer()
+                    ? (_svcStopped.value || !isDirectAccessOn()
+                        ? kColorWarn
+                        : Color.fromARGB(255, 50, 190, 166))
+                    : _svcStopped.value ||
                         stateGlobal.svcStatus.value == SvcStatus.connecting
                     ? kColorWarn
                     : (stateGlobal.svcStatus.value == SvcStatus.ready
@@ -89,6 +95,17 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
             ),
             // stop
             if (!isIncomingOnly) startServiceWidget(),
+            if (!isIncomingOnly && !hasIdServer() && !isDirectAccessOn())
+              InkWell(
+                      onTap: () => DesktopSettingPage.switch2page(
+                          SettingsTabKey.safety),
+                      child: Text(translate('Settings'),
+                          style: TextStyle(
+                              decoration: TextDecoration.underline,
+                              fontSize: em)))
+                  .marginOnly(left: em),
+            if (!isIncomingOnly) const Spacer(),
+            if (!isIncomingOnly) const TailscaleStatusButton(),
           ],
         );
 
@@ -110,6 +127,13 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
 
   _buildConnStatusMsg() {
     widget.onSvcStatusChanged?.call();
+    if (!hasIdServer() && !_svcStopped.value) {
+      return Text(
+          translate(isDirectAccessOn()
+              ? 'Ready for direct connections'
+              : 'Direct IP access is off'),
+          style: TextStyle(fontSize: em));
+    }
     return Text(
       _svcStopped.value
           ? translate("Service is not running")
@@ -123,6 +147,8 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
   }
 
   updateStatus() async {
+    // Nothing observable changes when direct access is switched on or off.
+    if (mounted && !hasIdServer()) setState(() {});
     final status =
         jsonDecode(await bind.mainGetConnectStatus()) as Map<String, dynamic>;
     final statusNum = status['status_num'] as int;

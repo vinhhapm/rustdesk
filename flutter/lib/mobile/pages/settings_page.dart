@@ -645,21 +645,19 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
           gFFI.invokeMethod(AndroidChannel.kSetStartOnBootOpt, toValue);
         }));
 
-    if (!bind.isCustomClient()) {
-      enhancementsTiles.add(
-        SettingsTile.switchTile(
-          initialValue: _checkUpdateOnStartup,
-          title:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(translate('Check for software update on startup')),
-          ]),
-          onToggle: (bool toValue) async {
-            await mainSetLocalBoolOption(kOptionEnableCheckUpdate, toValue);
-            setState(() => _checkUpdateOnStartup = toValue);
-          },
-        ),
-      );
-    }
+    enhancementsTiles.add(
+      SettingsTile.switchTile(
+        initialValue: _checkUpdateOnStartup,
+        title:
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(translate('Check for software update on startup')),
+        ]),
+        onToggle: (bool toValue) async {
+          await mainSetLocalBoolOption(kOptionEnableCheckUpdate, toValue);
+          setState(() => _checkUpdateOnStartup = toValue);
+        },
+      ),
+    );
 
     enhancementsTiles.add(
       SettingsTile.switchTile(
@@ -778,15 +776,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             SettingsTile(
                 title: const Text('Tailscale'),
                 leading: const Icon(Icons.vpn_lock),
-                onPressed: (context) {
-                  gFFI.dialogManager.show((setState, close, context) =>
-                      CustomAlertDialog(
-                        title: const Text('Tailscale'),
-                        content: const TailscalePanel(),
-                        actions: [dialogButton('Close', onPressed: close)],
-                        onCancel: close,
-                      ));
-                }),
+                onPressed: (context) => showTailscaleDialog()),
           if (!_hideNetwork && !_hideProxy)
             SettingsTile(
                 title: Text(translate('Socks5/Http(s) Proxy')),

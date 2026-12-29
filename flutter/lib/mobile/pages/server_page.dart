@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 
 import '../../common.dart';
 import '../../common/widgets/dialog.dart';
+import '../../common/widgets/tailscale.dart';
 import '../../consts.dart';
 import '../../models/platform_model.dart';
 import '../../models/server_model.dart';
@@ -480,6 +481,18 @@ class ServerInfo extends StatelessWidget {
     }
 
     Widget ConnectionStateNotification() {
+      if (!hasIdServer()) {
+        final ready = isDirectAccessOn();
+        return Row(children: [
+          Icon(ready ? Icons.check : Icons.warning_amber_sharp,
+                  color: ready ? colorPositive : colorNegative, size: iconSize)
+              .marginOnly(right: iconMarginRight),
+          Expanded(
+              child: Text(translate(ready
+                  ? 'Ready for direct connections'
+                  : 'Direct IP access is off')))
+        ]);
+      }
       if (serverModel.connectStatus == -1) {
         return Row(children: [
           const Icon(Icons.warning_amber_sharp,
@@ -514,7 +527,7 @@ class ServerInfo extends StatelessWidget {
                       color: Colors.grey, size: iconSize)
                   .marginOnly(right: iconMarginRight),
               Text(
-                translate('ID'),
+                translate(hasIdServer() ? 'ID' : 'IP address'),
                 style: textStyleHeading,
               )
             ]),

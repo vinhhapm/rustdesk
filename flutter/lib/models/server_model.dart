@@ -12,6 +12,7 @@ import 'package:window_manager/window_manager.dart';
 
 import '../common.dart';
 import '../common/formatter/id_formatter.dart';
+import '../common/widgets/tailscale.dart';
 import '../desktop/pages/server_page.dart' as desktop;
 import '../desktop/widgets/tabbar_widget.dart';
 import '../mobile/pages/server_page.dart';
@@ -464,7 +465,9 @@ class ServerModel with ChangeNotifier {
   }
 
   fetchID() async {
-    final id = await bind.mainGetMyId();
+    final id = isWeb || hasIdServer()
+        ? await bind.mainGetMyId()
+        : await directAddress() ?? '-';
     if (id != _serverId.id) {
       _serverId.id = id;
       notifyListeners();

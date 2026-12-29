@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 import '../../common.dart';
+import '../../consts.dart';
+import '../../models/platform_model.dart';
 
 enum TailscaleStatus { notInstalled, off, on }
 
@@ -66,6 +68,15 @@ class Tailscale {
     if (isAndroid) return gFFI.invokeMethod('is_tailscale_installed');
     if (isIOS) return canLaunchUrlString('tailscale://');
     return _cli != null;
+  }
+
+  static Future<(TailscaleStatus, String?)> status() async {
+    final address = await Tailscale.address();
+    if (address != null) return (TailscaleStatus.on, address);
+    return (
+      await isInstalled() ? TailscaleStatus.off : TailscaleStatus.notInstalled,
+      null
+    );
   }
 
   static Future<void> install() async {
@@ -136,6 +147,92 @@ class Tailscale {
   }
 }
 
+/// Without one, devices can only be reached by address.
+bool hasIdServer() =>
+    bind.mainGetOptionSync(key: 'custom-rendezvous-server').isNotEmpty;
+
+bool isDirectAccessOn() => option2bool(
+    kOptionDirectServer, bind.mainGetOptionSync(key: kOptionDirectServer));
+
+bool isLanAddress(String interfaceName, String address) =>
+    RegExp(r'^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)').hasMatch(address) &&
+    !RegExp(r'^(utun|tun|bridge|vmnet|docker|veth|virbr|vethernet)',
+            caseSensitive: false)
+        .hasMatch(interfaceName);
+
+/// The address other devices can use for this one: Tailscale's, which works from anywhere, or
+/// else the one on the local network.
+Future<String?> directAddress() async {
+  final tailscale = await Tailscale.address();
+  if (tailscale != null) return tailscale;
+  for (final interface
+      in await NetworkInterface.list(type: InternetAddressType.IPv4)) {
+    for (final address in interface.addresses) {
+      if (isLanAddress(interface.name, address.address)) return address.address;
+    }
+  }
+  return null;
+}
+
+void showTailscaleDialog() {
+  gFFI.dialogManager.show((setState, close, context) => CustomAlertDialog(
+        title: const Text('Tailscale'),
+        content: const TailscalePanel(),
+        actions: [dialogButton('Close', onPressed: close)],
+        onCancel: close,
+      ));
+}
+
+String _statusText(TailscaleStatus status) => translate(switch (status) {
+      TailscaleStatus.on => 'Tailscale is on',
+      TailscaleStatus.off => 'Tailscale is off',
+      TailscaleStatus.notInstalled => 'Tailscale is not installed',
+    });
+
+/// Shows whether Tailscale is on, and opens [TailscalePanel].
+class TailscaleStatusButton extends StatefulWidget {
+  const TailscaleStatusButton({Key? key}) : super(key: key);
+
+  @override
+  State<TailscaleStatusButton> createState() => _TailscaleStatusButtonState();
+}
+
+class _TailscaleStatusButtonState extends State<TailscaleStatusButton> {
+  TailscaleStatus? _status;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+    _timer = Timer.periodic(const Duration(seconds: 3), (_) => _refresh());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    final (status, _) = await Tailscale.status();
+    if (mounted && status != _status) setState(() => _status = status);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final status = _status;
+    if (status == null) return const SizedBox.shrink();
+    return TextButton.icon(
+      onPressed: showTailscaleDialog,
+      icon: Icon(Icons.circle,
+          size: 10,
+          color: status == TailscaleStatus.on ? Colors.green : Colors.orange),
+      label: Text(_statusText(status)),
+    );
+  }
+}
+
 class TailscalePanel extends StatefulWidget {
   const TailscalePanel({Key? key}) : super(key: key);
 
@@ -164,12 +261,7 @@ class _TailscalePanelState extends State<TailscalePanel> {
   }
 
   Future<void> _refresh() async {
-    final address = await Tailscale.address();
-    final status = address != null
-        ? TailscaleStatus.on
-        : await Tailscale.isInstalled()
-            ? TailscaleStatus.off
-            : TailscaleStatus.notInstalled;
+    final (status, address) = await Tailscale.status();
     if (!mounted) return;
     setState(() {
       _status = status;
@@ -221,11 +313,7 @@ class _TailscalePanelState extends State<TailscalePanel> {
                   status == TailscaleStatus.on ? Colors.green : Colors.orange),
           const SizedBox(width: 8),
           Flexible(
-            child: Text(translate(switch (status) {
-              TailscaleStatus.on => 'Tailscale is on',
-              TailscaleStatus.off => 'Tailscale is off',
-              TailscaleStatus.notInstalled => 'Tailscale is not installed',
-            })),
+            child: Text(_statusText(status)),
           ),
           if (_address.isNotEmpty) ...[
             const SizedBox(width: 12),

@@ -4,7 +4,7 @@ Release:    0
 Summary:    RPM package
 License:    GPL-3.0
 URL:        https://github.com/vinhhapm/rustdesk
-Vendor:     rustdesk <info@rustdesk.com>
+Vendor:     VH <agi.vinh@gmail.com>
 Requires:   gtk3 libxcb libXfixes alsa-lib libva2 gstreamer1-plugins-base
 Recommends: libayatana-appindicator-gtk3 libxdo
 

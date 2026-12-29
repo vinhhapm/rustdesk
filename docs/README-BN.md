@@ -5,7 +5,7 @@
   <a href="#ফাইলের-কাঠামো">ফাইলের কাঠামো</a> •
   <a href="#স্ক্রিনশট">স্ক্রিনশট</a><br>
   [<a href="README-UA.md">Українська</a>] | [<a href="README-CS.md">česky</a>] | [<a href="README-ZH.md">中文</a>] | [<a href="README-HU.md">Magyar</a>] | [<a href="README-ES.md">Español</a>] | [<a href="README-FA.md">فارسی</a>] | [<a href="README-FR.md">Français</a>] | [<a href="README-DE.md">Deutsch</a>] | [<a href="README-PL.md">Polski</a>] | [<a href="README-ID.md">Indonesian</a>] | [<a href="README-FI.md">Suomi</a>] | [<a href="README-ML.md">മലയാളം</a>] | [<a href="../README.md">English</a>] | [<a href="README-JP.md">日本語</a>] | [<a href="README-NL.md">Nederlands</a>] | [<a href="README-IT.md">Italiano</a>] | [<a href="README-RU.md">Русский</a>] | [<a href="README-PTPT.md">Português (Portugal)</a>] | [<a href="README-PTBR.md">Português (Brasil)</a>] | [<a href="README-EO.md">Esperanto</a>] | [<a href="README-KR.md">한국어</a>] | [<a href="README-AR.md">العربي</a>] | [<a href="README-VN.md">Tiếng Việt</a>] | [<a href="README-DA.md">Dansk</a>] | [<a href="README-GR.md">Ελληνικά</a>] | [<a href="README-TR.md">Türkçe</a>] | [<a href="README-NO.md">Norsk</a>] | [<a href="README-RO.md">Română</a>] | [<a href="README-KA.md">ქართული</a>]<br>
-  <b>এই README, <a href="https://github.com/rustdesk/rustdesk/tree/master/src/lang">RustDesk-এর ইউজার ইন্টারফেস</a> এবং <a href="https://github.com/rustdesk/doc.rustdesk.com">ডকুমেন্টেশন</a> আপনার মাতৃভাষায় অনুবাদ করতে আমাদের সাহায্য করুন।</b>
+  <b>এই README, <a href="https://github.com/rustdesk/rustdesk/tree/master/src/lang">RustDesk-এর ইউজার ইন্টারফেস</a> এবং ডকুমেন্টেশন আপনার মাতৃভাষায় অনুবাদ করতে আমাদের সাহায্য করুন।</b>
 </p>
 
 > [!Caution]
@@ -15,11 +15,10 @@
 
 আমাদের সঙ্গে যোগাযোগ করুন: [Discord](https://discord.gg/nDceKgxnkV) | [Twitter](https://twitter.com/rustdesk) | [Reddit](https://www.reddit.com/r/rustdesk) | [YouTube](https://www.youtube.com/@rustdesk)
 
-[![RustDesk Server Pro](https://img.shields.io/badge/RustDesk%20Server%20Pro-Advanced%20Features-blue)](https://rustdesk.com/pricing.html)
 
 RustDesk হলো Rust প্রোগ্রামিং ভাষায় তৈরি একটি রিমোট ডেস্কটপ সফটওয়্যার। কোনো অতিরিক্ত কনফিগারেশন ছাড়াই এটি সরাসরি ব্যবহার করা যায়। আপনার তথ্যের সম্পূর্ণ নিয়ন্ত্রণ আপনার নিজের হাতেই থাকে, যা আপনাকে তথ্যের নিরাপত্তা বজায় রাখতে সাহায্য করে।
 
-আপনি আমাদের Rendezvous ও Relay সার্ভার ব্যবহার করতে পারেন, [নিজের সার্ভার স্থাপন করতে পারেন](https://rustdesk.com/server) অথবা [নিজেই Rendezvous ও Relay সার্ভার তৈরি করতে পারেন](https://github.com/rustdesk/rustdesk-server-demo)।
+আপনি আমাদের Rendezvous ও Relay সার্ভার ব্যবহার করতে পারেন, নিজের সার্ভার স্থাপন করতে পারেন অথবা [নিজেই Rendezvous ও Relay সার্ভার তৈরি করতে পারেন](https://github.com/rustdesk/rustdesk-server-demo)।
 
 ![RustDesk-এর ইউজার ইন্টারফেস](https://user-images.githubusercontent.com/71636191/171661982-430285f0-2e12-4b1d-9957-4a58e375304d.png)
 
@@ -63,7 +62,7 @@ Sciter-এর ডায়নামিক লাইব্রেরি নিজে 
 
 - `cargo run` কমান্ড চালান।
 
-## [বিল্ড](https://rustdesk.com/docs/en/dev/build/)
+## বিল্ড
 
 ## Linux-এ বিল্ড করার পদ্ধতি
 

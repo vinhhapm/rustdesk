@@ -474,7 +474,7 @@ Still missing from the example: keyboard, scroll and drag, multiple displays, cl
 - It can be installed next to the official RustDesk, but only one of them can use port 21118.
 - Update checks are off, so an official RustDesk release can't replace it. To update, merge from upstream and rebuild.
 - Account login is off, along with the address book, device groups and session notes that depend on it. Recent, favourite and discovered devices still work. To bring it back, remove `disable-account` from `apply_brand`.
-- Links to rustdesk.com are gone from the app. The app still uses RustDesk's public server for IDs unless you set your own.
+- The app has no links to RustDesk's website, never checks it for updates, and has no default API server. Its public ID server (`RENDEZVOUS_SERVERS` in `libs/hbb_common/src/config.rs`) is still the default for connections by ID. Set your own ID server, or `127.0.0.1` to use direct connections only.
 - The Tailscale page is in `flutter/lib/common/widgets/tailscale.dart`. On iPhone it can only open Tailscale, because iOS doesn't let one app turn on another's VPN.
 - The name is set in `apply_brand` in `src/common.rs`. The About content is in `flutter/lib/common/widgets/about.dart`.
 - To change the logo, edit `res/gen_brand.py` and run `python3 res/gen_brand.py`. It needs Pillow.
